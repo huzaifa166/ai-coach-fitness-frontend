@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
@@ -13,23 +12,30 @@ import {
   Divider,
   InputAdornment,
   IconButton,
+  MenuItem,
 } from "@mui/material";
 
 import FitnessCenterIcon from "@mui/icons-material/FitnessCenter";
 import PersonIcon from "@mui/icons-material/Person";
 import EmailIcon from "@mui/icons-material/Email";
 import LockIcon from "@mui/icons-material/Lock";
+import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
 const Signup = () => {
   const navigate = useNavigate();
 
+  // ============================================
+  // FORM DATA
+  // ============================================
+
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     password: "",
     confirmPassword: "",
+    role: "user",
   });
 
   const [message, setMessage] = useState("");
@@ -40,7 +46,10 @@ const Signup = () => {
   const [showConfirmPassword, setShowConfirmPassword] =
     useState(false);
 
-  // ================= HANDLE INPUT =================
+  // ============================================
+  // HANDLE INPUT
+  // ============================================
+
   const handleChange = (e) => {
     setMessage("");
     setError("");
@@ -51,14 +60,17 @@ const Signup = () => {
     });
   };
 
-  // ================= SIGNUP =================
+  // ============================================
+  // SIGNUP
+  // ============================================
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setMessage("");
     setError("");
 
-    // ================= VALIDATION =================
+    // Validation
     if (
       !formData.fullName.trim() ||
       !formData.email.trim() ||
@@ -77,7 +89,8 @@ const Signup = () => {
     }
 
     if (
-      formData.password !== formData.confirmPassword
+      formData.password !==
+      formData.confirmPassword
     ) {
       setError("Passwords do not match.");
       return;
@@ -93,8 +106,8 @@ const Signup = () => {
           email: formData.email.trim().toLowerCase(),
           password: formData.password,
 
-          // Normal users created through signup
-          role: "user",
+          // USER OR ADMIN
+          role: formData.role,
         }
       );
 
@@ -108,12 +121,13 @@ const Signup = () => {
         email: "",
         password: "",
         confirmPassword: "",
+        role: "user",
       });
 
-      // ================= GO TO LOGIN =================
+      // Go to login
       setTimeout(() => {
         navigate("/login");
-      }, 1200);
+      }, 1000);
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -124,6 +138,10 @@ const Signup = () => {
     }
   };
 
+  // ============================================
+  // UI
+  // ============================================
+
   return (
     <Box
       sx={{
@@ -132,7 +150,6 @@ const Signup = () => {
         alignItems: "center",
         justifyContent: "center",
         p: 2,
-
         background:
           "linear-gradient(135deg, #052e16 0%, #14532d 45%, #22c55e 100%)",
       }}
@@ -146,7 +163,8 @@ const Signup = () => {
           overflow: "hidden",
         }}
       >
-        {/* ================= HEADER ================= */}
+        {/* HEADER */}
+
         <Box
           sx={{
             textAlign: "center",
@@ -162,30 +180,25 @@ const Signup = () => {
               mx: "auto",
               mb: 2,
               borderRadius: "18px",
-
               background:
                 "linear-gradient(135deg, #22c55e, #16a34a)",
-
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-
               color: "white",
-
               boxShadow:
                 "0 8px 20px rgba(22,163,74,0.3)",
             }}
           >
-            <FitnessCenterIcon sx={{ fontSize: 34 }} />
+            <FitnessCenterIcon
+              sx={{ fontSize: 34 }}
+            />
           </Box>
 
           <Typography
             variant="h4"
             fontWeight="800"
-            sx={{
-              color: "#14532d",
-              letterSpacing: "-0.5px",
-            }}
+            sx={{ color: "#14532d" }}
           >
             FitnessZone
           </Typography>
@@ -201,7 +214,8 @@ const Signup = () => {
 
         <Divider />
 
-        {/* ================= FORM ================= */}
+        {/* FORM */}
+
         <Box
           component="form"
           onSubmit={handleSubmit}
@@ -224,7 +238,8 @@ const Signup = () => {
             your goals.
           </Typography>
 
-          {/* ================= FULL NAME ================= */}
+          {/* FULL NAME */}
+
           <TextField
             fullWidth
             label="Full Name"
@@ -237,13 +252,16 @@ const Signup = () => {
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <PersonIcon sx={{ color: "#16a34a" }} />
+                  <PersonIcon
+                    sx={{ color: "#16a34a" }}
+                  />
                 </InputAdornment>
               ),
             }}
           />
 
-          {/* ================= EMAIL ================= */}
+          {/* EMAIL */}
+
           <TextField
             fullWidth
             type="email"
@@ -257,16 +275,53 @@ const Signup = () => {
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <EmailIcon sx={{ color: "#16a34a" }} />
+                  <EmailIcon
+                    sx={{ color: "#16a34a" }}
+                  />
                 </InputAdornment>
               ),
             }}
           />
 
-          {/* ================= PASSWORD ================= */}
+          {/* ROLE */}
+
           <TextField
             fullWidth
-            type={showPassword ? "text" : "password"}
+            select
+            label="Account Type"
+            name="role"
+            value={formData.role}
+            onChange={handleChange}
+            margin="normal"
+            disabled={loading}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <AdminPanelSettingsIcon
+                    sx={{ color: "#16a34a" }}
+                  />
+                </InputAdornment>
+              ),
+            }}
+          >
+            <MenuItem value="user">
+              User
+            </MenuItem>
+
+            <MenuItem value="admin">
+              Admin
+            </MenuItem>
+          </TextField>
+
+          {/* PASSWORD */}
+
+          <TextField
+            fullWidth
+            type={
+              showPassword
+                ? "text"
+                : "password"
+            }
             label="Password"
             name="password"
             value={formData.password}
@@ -277,7 +332,9 @@ const Signup = () => {
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <LockIcon sx={{ color: "#16a34a" }} />
+                  <LockIcon
+                    sx={{ color: "#16a34a" }}
+                  />
                 </InputAdornment>
               ),
 
@@ -286,9 +343,11 @@ const Signup = () => {
                   <IconButton
                     type="button"
                     onClick={() =>
-                      setShowPassword(!showPassword)
+                      setShowPassword(
+                        (previous) =>
+                          !previous
+                      )
                     }
-                    edge="end"
                     disabled={loading}
                   >
                     {showPassword ? (
@@ -302,7 +361,8 @@ const Signup = () => {
             }}
           />
 
-          {/* ================= CONFIRM PASSWORD ================= */}
+          {/* CONFIRM PASSWORD */}
+
           <TextField
             fullWidth
             type={
@@ -320,7 +380,9 @@ const Signup = () => {
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <LockIcon sx={{ color: "#16a34a" }} />
+                  <LockIcon
+                    sx={{ color: "#16a34a" }}
+                  />
                 </InputAdornment>
               ),
 
@@ -330,10 +392,10 @@ const Signup = () => {
                     type="button"
                     onClick={() =>
                       setShowConfirmPassword(
-                        !showConfirmPassword
+                        (previous) =>
+                          !previous
                       )
                     }
-                    edge="end"
                     disabled={loading}
                   >
                     {showConfirmPassword ? (
@@ -347,26 +409,23 @@ const Signup = () => {
             }}
           />
 
-          {/* ================= SUBMIT ================= */}
+          {/* SUBMIT */}
+
           <Button
             type="submit"
             variant="contained"
             fullWidth
             disabled={loading}
-            startIcon={<FitnessCenterIcon />}
+            startIcon={
+              <FitnessCenterIcon />
+            }
             sx={{
               mt: 3,
               py: 1.4,
               borderRadius: 2.5,
-
-              fontSize: "1rem",
               fontWeight: 700,
-
               background:
                 "linear-gradient(90deg, #16a34a, #22c55e)",
-
-              boxShadow:
-                "0 6px 15px rgba(22,163,74,0.25)",
 
               "&:hover": {
                 background:
@@ -379,33 +438,30 @@ const Signup = () => {
               : "Create Account"}
           </Button>
 
-          {/* ================= ERROR ================= */}
+          {/* ERROR */}
+
           {error && (
             <Alert
               severity="error"
-              sx={{
-                mt: 3,
-                borderRadius: 2,
-              }}
+              sx={{ mt: 3 }}
             >
               {error}
             </Alert>
           )}
 
-          {/* ================= SUCCESS ================= */}
+          {/* SUCCESS */}
+
           {message && (
             <Alert
               severity="success"
-              sx={{
-                mt: 3,
-                borderRadius: 2,
-              }}
+              sx={{ mt: 3 }}
             >
               {message}
             </Alert>
           )}
 
-          {/* ================= LOGIN LINK ================= */}
+          {/* LOGIN LINK */}
+
           <Typography
             variant="body2"
             color="text.secondary"
@@ -415,6 +471,7 @@ const Signup = () => {
             }}
           >
             Already have an account?{" "}
+
             <Typography
               component={Link}
               to="/login"

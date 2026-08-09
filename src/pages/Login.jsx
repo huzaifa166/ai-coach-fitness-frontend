@@ -30,10 +30,10 @@ const Login = () => {
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] =
+    useState(false);
   const [loading, setLoading] = useState(false);
 
-  // ================= HANDLE INPUT =================
   const handleChange = (e) => {
     setMessage("");
     setError("");
@@ -44,15 +44,19 @@ const Login = () => {
     });
   };
 
-  // ================= LOGIN =================
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setMessage("");
     setError("");
 
-    if (!formData.email.trim() || !formData.password) {
-      setError("Please enter your email and password.");
+    if (
+      !formData.email.trim() ||
+      !formData.password
+    ) {
+      setError(
+        "Please enter your email and password."
+      );
       return;
     }
 
@@ -62,37 +66,51 @@ const Login = () => {
       const res = await axios.post(
         "http://localhost:5000/api/auth/login",
         {
-          email: formData.email.trim().toLowerCase(),
+          email: formData.email
+            .trim()
+            .toLowerCase(),
           password: formData.password,
         }
       );
 
-      // ================= SAVE AUTH DATA =================
-      localStorage.setItem("token", res.data.token);
+      const token = res.data.token;
+      const user = res.data.user;
+
+      if (!token || !user) {
+        throw new Error(
+          "Invalid login response from server."
+        );
+      }
+
+      localStorage.setItem("token", token);
 
       localStorage.setItem(
         "user",
-        JSON.stringify(res.data.user)
+        JSON.stringify(user)
       );
 
-      setMessage("Login successful! Welcome to FitnessZone.");
+      setMessage(
+        "Login successful! Welcome to FitnessZone."
+      );
 
-      setFormData({
-        email: "",
-        password: "",
-      });
-
-      // ================= ROLE-BASED REDIRECT =================
       setTimeout(() => {
-        if (res.data.user.role === "admin") {
-          navigate("/admin");
+        if (
+          String(user.role).toLowerCase() ===
+          "admin"
+        ) {
+          navigate("/admin/dashboard", {
+            replace: true,
+          });
         } else {
-          navigate("/dashboard");
+          navigate("/dashboard", {
+            replace: true,
+          });
         }
-      }, 800);
+      }, 500);
     } catch (err) {
       setError(
         err.response?.data?.message ||
+          err.message ||
           "Login failed. Please check your email and password."
       );
     } finally {
@@ -121,7 +139,6 @@ const Login = () => {
           overflow: "hidden",
         }}
       >
-        {/* ================= HEADER ================= */}
         <Box
           sx={{
             textAlign: "center",
@@ -147,16 +164,15 @@ const Login = () => {
                 "0 8px 20px rgba(22,163,74,0.3)",
             }}
           >
-            <FitnessCenterIcon sx={{ fontSize: 34 }} />
+            <FitnessCenterIcon
+              sx={{ fontSize: 34 }}
+            />
           </Box>
 
           <Typography
             variant="h4"
             fontWeight="800"
-            sx={{
-              color: "#14532d",
-              letterSpacing: "-0.5px",
-            }}
+            sx={{ color: "#14532d" }}
           >
             FitnessZone
           </Typography>
@@ -172,7 +188,6 @@ const Login = () => {
 
         <Divider />
 
-        {/* ================= LOGIN FORM ================= */}
         <Box
           component="form"
           onSubmit={handleSubmit}
@@ -194,7 +209,6 @@ const Login = () => {
             Sign in to continue your fitness journey.
           </Typography>
 
-          {/* ================= EMAIL ================= */}
           <TextField
             fullWidth
             label="Email Address"
@@ -208,17 +222,20 @@ const Login = () => {
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <EmailIcon sx={{ color: "#16a34a" }} />
+                  <EmailIcon
+                    sx={{ color: "#16a34a" }}
+                  />
                 </InputAdornment>
               ),
             }}
           />
 
-          {/* ================= PASSWORD ================= */}
           <TextField
             fullWidth
             label="Password"
-            type={showPassword ? "text" : "password"}
+            type={
+              showPassword ? "text" : "password"
+            }
             name="password"
             value={formData.password}
             onChange={handleChange}
@@ -228,7 +245,9 @@ const Login = () => {
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <LockIcon sx={{ color: "#16a34a" }} />
+                  <LockIcon
+                    sx={{ color: "#16a34a" }}
+                  />
                 </InputAdornment>
               ),
               endAdornment: (
@@ -236,9 +255,10 @@ const Login = () => {
                   <IconButton
                     type="button"
                     onClick={() =>
-                      setShowPassword(!showPassword)
+                      setShowPassword(
+                        (previous) => !previous
+                      )
                     }
-                    edge="end"
                     disabled={loading}
                   >
                     {showPassword ? (
@@ -252,7 +272,6 @@ const Login = () => {
             }}
           />
 
-          {/* ================= LOGIN BUTTON ================= */}
           <Button
             type="submit"
             variant="contained"
@@ -267,8 +286,6 @@ const Login = () => {
               fontWeight: 700,
               background:
                 "linear-gradient(90deg, #16a34a, #22c55e)",
-              boxShadow:
-                "0 6px 15px rgba(22,163,74,0.25)",
               "&:hover": {
                 background:
                   "linear-gradient(90deg, #15803d, #16a34a)",
@@ -278,7 +295,6 @@ const Login = () => {
             {loading ? "Signing In..." : "Sign In"}
           </Button>
 
-          {/* ================= ERROR ================= */}
           {error && (
             <Alert
               severity="error"
@@ -291,7 +307,6 @@ const Login = () => {
             </Alert>
           )}
 
-          {/* ================= SUCCESS ================= */}
           {message && (
             <Alert
               severity="success"
@@ -304,7 +319,6 @@ const Login = () => {
             </Alert>
           )}
 
-          {/* ================= SIGNUP LINK ================= */}
           <Typography
             variant="body2"
             color="text.secondary"
@@ -321,9 +335,6 @@ const Login = () => {
                 color: "#16a34a",
                 fontWeight: 700,
                 textDecoration: "none",
-                "&:hover": {
-                  textDecoration: "underline",
-                },
               }}
             >
               Create Account

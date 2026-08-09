@@ -1,5 +1,5 @@
-
 import { Outlet, Link, useNavigate } from "react-router-dom";
+
 import {
   AppBar,
   Toolbar,
@@ -23,7 +23,7 @@ import {
 
 import { useState } from "react";
 
-// Fitness Icons
+// Icons
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import FitnessCenterIcon from "@mui/icons-material/FitnessCenter";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
@@ -39,25 +39,36 @@ const drawerWidth = 260;
 export default function Layout() {
   const navigate = useNavigate();
   const theme = useTheme();
+
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
 
-  const user =
-    JSON.parse(localStorage.getItem("user")) || {
-      fullName: "Fitness User",
-      role: "User",
-    };
+  const storedUser = localStorage.getItem("user");
 
-  // Logout
+  let user = {
+    fullName: "Fitness User",
+    role: "User",
+  };
+
+  try {
+    if (storedUser) {
+      user = JSON.parse(storedUser);
+    }
+  } catch {
+    console.error("Invalid user data");
+  }
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    navigate("/login");
+
+    setAnchorEl(null);
+
+    navigate("/login", { replace: true });
   };
 
-  // Profile menu
   const handleProfileMenuOpen = (event) => {
     setAnchorEl(event.currentTarget);
   };
@@ -66,14 +77,9 @@ export default function Layout() {
     setAnchorEl(null);
   };
 
-  // Mobile drawer
   const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen);
+    setMobileOpen((previous) => !previous);
   };
-
-  // =========================
-  // FITNESSZONE MENU
-  // =========================
 
   const menuItems = [
     {
@@ -108,10 +114,6 @@ export default function Layout() {
     },
   ];
 
-  // =========================
-  // DRAWER CONTENT
-  // =========================
-
   const drawerContent = (
     <Box
       sx={{
@@ -120,7 +122,8 @@ export default function Layout() {
         flexDirection: "column",
       }}
     >
-      {/* Logo */}
+      {/* LOGO */}
+
       <Box
         sx={{
           px: 3,
@@ -142,7 +145,7 @@ export default function Layout() {
             justifyContent: "center",
             fontSize: "1.4rem",
             boxShadow:
-              "0 5px 15px rgba(34, 197, 94, 0.25)",
+              "0 5px 15px rgba(34,197,94,0.25)",
           }}
         >
           💪
@@ -172,7 +175,8 @@ export default function Layout() {
 
       <Divider sx={{ borderColor: "#1e2937" }} />
 
-      {/* Main Menu */}
+      {/* MAIN MENU */}
+
       <Box sx={{ px: 2, pt: 3 }}>
         <Typography
           variant="overline"
@@ -236,7 +240,8 @@ export default function Layout() {
         </List>
       </Box>
 
-      {/* Bottom Section */}
+      {/* BOTTOM */}
+
       <Box
         sx={{
           mt: "auto",
@@ -250,7 +255,6 @@ export default function Layout() {
           }}
         />
 
-        {/* Profile */}
         <ListItem disablePadding>
           <ListItemButton
             component={Link}
@@ -287,7 +291,6 @@ export default function Layout() {
           </ListItemButton>
         </ListItem>
 
-        {/* Footer */}
         <Typography
           variant="caption"
           display="block"
@@ -310,9 +313,7 @@ export default function Layout() {
         minHeight: "100vh",
       }}
     >
-      {/* =========================
-          APP BAR
-      ========================= */}
+      {/* APP BAR */}
 
       <AppBar
         position="fixed"
@@ -325,7 +326,7 @@ export default function Layout() {
             "linear-gradient(90deg, #14532d 0%, #16a34a 100%)",
 
           boxShadow:
-            "0 4px 20px rgba(22, 163, 74, 0.25)",
+            "0 4px 20px rgba(22,163,74,0.25)",
         }}
       >
         <Toolbar
@@ -334,7 +335,8 @@ export default function Layout() {
             minHeight: "70px",
           }}
         >
-          {/* Left Side */}
+          {/* LEFT */}
+
           <Box
             sx={{
               display: "flex",
@@ -342,7 +344,6 @@ export default function Layout() {
               gap: 2,
             }}
           >
-            {/* Mobile Menu Button */}
             <IconButton
               color="inherit"
               edge="start"
@@ -357,7 +358,6 @@ export default function Layout() {
               <MenuIcon />
             </IconButton>
 
-            {/* Mobile Logo */}
             <Box
               sx={{
                 display: {
@@ -392,9 +392,7 @@ export default function Layout() {
             </Box>
           </Box>
 
-          {/* =========================
-              USER PROFILE
-          ========================= */}
+          {/* USER */}
 
           <Box
             sx={{
@@ -403,7 +401,6 @@ export default function Layout() {
               gap: 2,
             }}
           >
-            {/* User Name */}
             <Box
               sx={{
                 display: {
@@ -427,13 +424,13 @@ export default function Layout() {
                 sx={{
                   fontSize: "0.75rem",
                   color: "#dcfce7",
+                  textTransform: "capitalize",
                 }}
               >
                 {user.role || "Fitness User"}
               </Typography>
             </Box>
 
-            {/* Avatar */}
             <Tooltip title="Account settings">
               <IconButton
                 onClick={handleProfileMenuOpen}
@@ -457,7 +454,6 @@ export default function Layout() {
               </IconButton>
             </Tooltip>
 
-            {/* Profile Menu */}
             <Menu
               anchorEl={anchorEl}
               open={Boolean(anchorEl)}
@@ -507,9 +503,7 @@ export default function Layout() {
         </Toolbar>
       </AppBar>
 
-      {/* =========================
-          SIDEBAR
-      ========================= */}
+      {/* SIDEBAR */}
 
       <Box
         component="nav"
@@ -522,7 +516,6 @@ export default function Layout() {
           },
         }}
       >
-        {/* Mobile Drawer */}
         <Drawer
           variant="temporary"
           open={mobileOpen}
@@ -547,7 +540,6 @@ export default function Layout() {
           {drawerContent}
         </Drawer>
 
-        {/* Desktop Drawer */}
         <Drawer
           variant="permanent"
           sx={{
@@ -580,9 +572,7 @@ export default function Layout() {
         </Drawer>
       </Box>
 
-      {/* =========================
-          MAIN CONTENT
-      ========================= */}
+      {/* MAIN */}
 
       <Box
         component="main"
